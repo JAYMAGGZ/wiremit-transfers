@@ -24,10 +24,15 @@ class StoreTransferRequest extends FormRequest
                 Rule::exists('customers', 'id'),
             ],
             'recipientId' => [
-                'bail', 'required', 'integer',
-                Rule::exists('recipients', 'id')
-                    ->where('customer_id', $this->input('customerId')),
-            ],
+    'bail', 'required', 'integer',
+    Rule::exists('recipients', 'id')->where(function ($query) {
+        // Only use customerId in SQL if it is a valid integer,
+        // otherwise invalid input would reach Postgres and cause a 500.
+        $customerId = filter_var($this->input('customerId'), FILTER_VALIDATE_INT);
+
+        $query->where('customer_id', $customerId === false ? 0 : $customerId);
+    }),
+],
             'amount' => [
                 'bail', 'required', 'numeric', 'decimal:0,2',
                 'min:10', 'max:1000',
