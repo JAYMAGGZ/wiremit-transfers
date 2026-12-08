@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
@@ -15,3 +16,5 @@ Route::get('/health', function () {
         ], 503);
     }
 });
+
+Route::post('/transfers', [TransferController::class, 'store']);
