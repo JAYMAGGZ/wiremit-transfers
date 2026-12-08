@@ -18,3 +18,12 @@ Route::get('/health', function () {
 });
 
 Route::post('/transfers', [TransferController::class, 'store']);
+
+Route::get('/transfers/{transfer}', [TransferController::class, 'show'])
+    ->whereNumber('transfer');
+
+Route::patch('/transfers/{transfer}/cancel', [TransferController::class, 'cancel'])
+    ->whereNumber('transfer');
+
+Route::get('/customers/{customer}/transfers', [TransferController::class, 'forCustomer'])
+    ->whereNumber('customer');

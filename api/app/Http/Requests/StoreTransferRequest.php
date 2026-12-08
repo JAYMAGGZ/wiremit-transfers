@@ -2,9 +2,8 @@
 
 namespace App\Http\Requests;
 
-use Illuminate\Contracts\Validation\Validator;
+
 use Illuminate\Foundation\Http\FormRequest;
-use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Validation\Rule;
 
 class StoreTransferRequest extends FormRequest
@@ -53,14 +52,4 @@ class StoreTransferRequest extends FormRequest
         ];
     }
 
-    /**
-     * The brief requires 400 for invalid input (Laravel's default is 422).
-     */
-    protected function failedValidation(Validator $validator): void
-    {
-        throw new HttpResponseException(response()->json([
-            'message' => 'Invalid input.',
-            'errors'  => $validator->errors(),
-        ], 400));
-    }
 }
