@@ -10,11 +10,38 @@ services:
       - "5432:5432"
     volumes:
       - db_data:/var/lib/postgresql/data
+      # Run once, in name order, the first time the database is created
+      - ./db/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
+      - ./db/create-test-db.sql:/docker-entrypoint-initdb.d/03-create-test-db.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-wiremit} -d ${DB_DATABASE:-wiremit}"]
       interval: 5s
       timeout: 3s
       retries: 10
+
+  api:
+    build: ./api
+    container_name: wiremit-api
+    environment:
+      APP_ENV: ${APP_ENV:-local}
+      APP_DEBUG: ${APP_DEBUG:-false}
+      APP_KEY: ${APP_KEY:-}
+      LOG_CHANNEL: stderr
+      SESSION_DRIVER: array
+      CACHE_STORE: array
+      QUEUE_CONNECTION: sync
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: ${DB_DATABASE:-wiremit}
+      DB_USERNAME: ${DB_USERNAME:-wiremit}
+      DB_PASSWORD: ${DB_PASSWORD:-wiremit_local}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
 
 volumes:
   db_data:
